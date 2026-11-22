@@ -35,15 +35,38 @@ function initNavbar() {
     // Mobile menu toggle
     if (mobileToggle && navMenu) {
         mobileToggle.addEventListener('click', () => {
-            mobileToggle.classList.toggle('open');
-            navMenu.classList.toggle('open');
+            const isOpen = navMenu.classList.toggle('open');
+            mobileToggle.classList.toggle('open', isOpen);
+            document.body.classList.toggle('menu-locked', isOpen);
         });
 
-        // Close mobile menu on link click
+        // Close mobile menu on link click and smooth scroll
         navLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                mobileToggle.classList.remove('open');
-                navMenu.classList.remove('open');
+            link.addEventListener('click', (e) => {
+                const targetId = link.getAttribute('href');
+                if (targetId && targetId.startsWith('#')) {
+                    const targetEl = document.querySelector(targetId);
+                    if (targetEl) {
+                        e.preventDefault();
+
+                        mobileToggle.classList.remove('open');
+                        navMenu.classList.remove('open');
+                        document.body.classList.remove('menu-locked');
+
+                        const navHeight = navbar.offsetHeight || 70;
+                        const elementPosition = targetEl.getBoundingClientRect().top;
+                        const offsetPosition = elementPosition + window.pageYOffset - navHeight;
+
+                        window.scrollTo({
+                            top: offsetPosition,
+                            behavior: 'smooth'
+                        });
+                    }
+                } else {
+                    mobileToggle.classList.remove('open');
+                    navMenu.classList.remove('open');
+                    document.body.classList.remove('menu-locked');
+                }
             });
         });
     }
