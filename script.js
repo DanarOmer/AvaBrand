@@ -46,7 +46,7 @@ function initNavbar() {
             mobileToggle.classList.toggle('open', isOpen);
         });
 
-        // Instant menu close & smooth scroll to target
+        // Close menu instantly, then jump to section
         navLinks.forEach(link => {
             link.addEventListener('click', (e) => {
                 const targetId = link.getAttribute('href');
@@ -55,12 +55,19 @@ function initNavbar() {
                     if (targetEl) {
                         e.preventDefault();
 
-                        // Close menu immediately without delay
+                        // 1. Close menu immediately (no transition delay)
                         mobileToggle.classList.remove('open');
                         navMenu.classList.remove('open');
 
-                        // Scroll directly
-                        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        // 2. Lock body scroll during menu close animation (200ms)
+                        document.body.style.overflow = 'hidden';
+
+                        // 3. After menu finishes closing, scroll instantly to target
+                        setTimeout(() => {
+                            document.body.style.overflow = '';
+                            // Use instant scroll — no long CSS smooth-scroll delay
+                            targetEl.scrollIntoView({ behavior: 'instant', block: 'start' });
+                        }, 220);
 
                         // Update active state immediately
                         navLinks.forEach(l => l.classList.remove('active'));
