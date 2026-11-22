@@ -22,64 +22,100 @@ function initNavbar() {
     const navMenu = document.getElementById('navMenu');
     const navLinks = document.querySelectorAll('.nav-link');
 
-    // Throttled scroll state
-    let isTicking = false;
-    window.addEventListener('scroll', () => {
-        if (!isTicking) {
-            window.requestAnimationFrame(() => {
-                if (window.scrollY > 40) {
-                    navbar.classList.add('scrolled');
-                } else {
-                    navbar.classList.remove('scrolled');
-                }
-                updateActiveNavLink();
-                isTicking = false;
-            });
-            isTicking = true;
+    function openMobileMenu() {
+        if (!mobileToggle || !navMenu) return;
+        mobileToggle.classList.add('open');
+        navMenu.classList.add('open');
+        document.body.classList.add('menu-open');
+        if (navbar) navbar.classList.add('menu-open');
+    }
+
+    function closeMobileMenu() {
+        if (!mobileToggle || !navMenu) return;
+        mobileToggle.classList.remove('open');
+        navMenu.classList.remove('open');
+        document.body.classList.remove('menu-open');
+        if (navbar) navbar.classList.remove('menu-open');
+    }
+
+    function toggleMobileMenu() {
+        if (navMenu && navMenu.classList.contains('open')) {
+            closeMobileMenu();
+        } else {
+            openMobileMenu();
         }
+    }
+
+    // Scroll state
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 40) {
+            navbar && navbar.classList.add('scrolled');
+        } else {
+            navbar && navbar.classList.remove('scrolled');
+        }
+        updateActiveNavLink();
     }, { passive: true });
 
     // Mobile menu toggle
-    if (mobileToggle && navMenu) {
-        mobileToggle.addEventListener('click', () => {
-            const isOpen = navMenu.classList.toggle('open');
-            mobileToggle.classList.toggle('open', isOpen);
-        });
-
-        // Close menu instantly, then jump to section
-        navLinks.forEach(link => {
-            link.addEventListener('click', (e) => {
-                const targetId = link.getAttribute('href');
-                if (targetId && targetId.startsWith('#')) {
-                    const targetEl = document.querySelector(targetId);
-                    if (targetEl) {
-                        e.preventDefault();
-
-                        // 1. Close menu immediately (no transition delay)
-                        mobileToggle.classList.remove('open');
-                        navMenu.classList.remove('open');
-
-                        // 2. Lock body scroll during menu close animation (200ms)
-                        document.body.style.overflow = 'hidden';
-
-                        // 3. After menu finishes closing, scroll instantly to target
-                        setTimeout(() => {
-                            document.body.style.overflow = '';
-                            // Use instant scroll — no long CSS smooth-scroll delay
-                            targetEl.scrollIntoView({ behavior: 'instant', block: 'start' });
-                        }, 220);
-
-                        // Update active state immediately
-                        navLinks.forEach(l => l.classList.remove('active'));
-                        link.classList.add('active');
-                    }
-                } else {
-                    mobileToggle.classList.remove('open');
-                    navMenu.classList.remove('open');
-                }
-            });
+    if (mobileToggle) {
+        mobileToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleMobileMenu();
         });
     }
+
+    // Close mobile menu on link click & scroll to target
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            const targetHref = link.getAttribute('href');
+            if (targetHref && targetHref.startsWith('#')) {
+                const targetElement = document.querySelector(targetHref);
+                if (targetElement) {
+                    e.preventDefault();
+
+                    // Close menu first
+                    closeMobileMenu();
+
+                    // Wait for menu close animation (380ms), then scroll instantly
+                    setTimeout(() => {
+                        const navHeight = navbar ? navbar.offsetHeight : 70;
+                        const elementPosition = targetElement.getBoundingClientRect().top;
+                        const offsetPosition = elementPosition + window.pageYOffset - navHeight;
+                        window.scrollTo({ top: Math.max(0, offsetPosition), behavior: 'instant' });
+                    }, 400);
+
+                    // Update active state immediately
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+                }
+            } else {
+                closeMobileMenu();
+            }
+        });
+    });
+
+    // Close menu when clicking outside
+    document.addEventListener('click', (e) => {
+        if (navMenu && navMenu.classList.contains('open')) {
+            if (!navMenu.contains(e.target) && !mobileToggle.contains(e.target)) {
+                closeMobileMenu();
+            }
+        }
+    });
+
+    // Close menu on Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && navMenu && navMenu.classList.contains('open')) {
+            closeMobileMenu();
+        }
+    });
+
+    // Close on resize to desktop
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 1024) {
+            closeMobileMenu();
+        }
+    });
 
     // Update active nav link based on scroll position
     function updateActiveNavLink() {
