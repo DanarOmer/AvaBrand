@@ -22,14 +22,21 @@ function initNavbar() {
     const navMenu = document.getElementById('navMenu');
     const navLinks = document.querySelectorAll('.nav-link');
 
-    // Scroll state
+    // Throttled scroll state
+    let isTicking = false;
     window.addEventListener('scroll', () => {
-        if (window.scrollY > 40) {
-            navbar.classList.add('scrolled');
-        } else {
-            navbar.classList.remove('scrolled');
+        if (!isTicking) {
+            window.requestAnimationFrame(() => {
+                if (window.scrollY > 40) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+                updateActiveNavLink();
+                isTicking = false;
+            });
+            isTicking = true;
         }
-        updateActiveNavLink();
     }, { passive: true });
 
     // Mobile menu toggle
@@ -37,10 +44,9 @@ function initNavbar() {
         mobileToggle.addEventListener('click', () => {
             const isOpen = navMenu.classList.toggle('open');
             mobileToggle.classList.toggle('open', isOpen);
-            document.body.classList.toggle('menu-locked', isOpen);
         });
 
-        // Close mobile menu on link click and smooth scroll
+        // Instant menu close & smooth scroll to target
         navLinks.forEach(link => {
             link.addEventListener('click', (e) => {
                 const targetId = link.getAttribute('href');
@@ -49,23 +55,20 @@ function initNavbar() {
                     if (targetEl) {
                         e.preventDefault();
 
+                        // Close menu immediately without delay
                         mobileToggle.classList.remove('open');
                         navMenu.classList.remove('open');
-                        document.body.classList.remove('menu-locked');
 
-                        const navHeight = navbar.offsetHeight || 70;
-                        const elementPosition = targetEl.getBoundingClientRect().top;
-                        const offsetPosition = elementPosition + window.pageYOffset - navHeight;
+                        // Scroll directly
+                        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-                        window.scrollTo({
-                            top: offsetPosition,
-                            behavior: 'smooth'
-                        });
+                        // Update active state immediately
+                        navLinks.forEach(l => l.classList.remove('active'));
+                        link.classList.add('active');
                     }
                 } else {
                     mobileToggle.classList.remove('open');
                     navMenu.classList.remove('open');
-                    document.body.classList.remove('menu-locked');
                 }
             });
         });
