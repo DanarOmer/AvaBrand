@@ -277,8 +277,7 @@ function init3DTilt() {
    Counter Numbers Animation
    ========================================================================== */
 function toKurdishDigits(num) {
-    const kurdishDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-    return String(num).replace(/[0-9]/g, d => kurdishDigits[d]);
+    return String(num);
 }
 
 function initCounterAnimation() {
